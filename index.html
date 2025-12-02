@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canada Base</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-red': '#C62828', // Darker Red for accents/buttons
+                        'secondary-red': '#E57373', // Lighter Red for highlights
+                        'background-light': '#FAFAFA', // Off-white
+                        'text-dark': '#212121', // Dark grey/black for text
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ensures smooth transition for page switching */
+        .page-content {
+            transition: opacity 0.3s ease-in-out;
+        }
+        /* Custom scrollbar for better aesthetics */
+        body::-webkit-scrollbar {
+            width: 8px;
+        }
+        body::-webkit-scrollbar-thumb {
+            background-color: #C62828;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-background-light font-sans text-text-dark min-h-screen flex flex-col">
+
+    <!-- Navigation Logic Script -->
+    <script>
+        const pages = ['home', 'products', 'distribute', 'about', 'contact'];
+        
+        /**
+         * Switches the active content page based on the pageName.
+         * @param {string} pageName - The identifier of the page to show.
+         */
+        function showPage(pageName) {
+            pages.forEach(id => {
+                const pageElement = document.getElementById(id + '-content');
+                const navLink = document.querySelector(`[data-page-target="${id}"]`);
+
+                if (pageElement) {
+                    if (id === pageName) {
+                        pageElement.classList.remove('hidden');
+                        pageElement.classList.add('animate-fadeIn');
+                    } else {
+                        pageElement.classList.add('hidden');
+                        pageElement.classList.remove('animate-fadeIn');
+                    }
+                }
+                
+                if (navLink) {
+                    // Update active link styling
+                    if (id === pageName) {
+                        navLink.classList.add('text-primary-red', 'border-b-2', 'border-primary-red', 'font-semibold');
+                        navLink.classList.remove('text-gray-600', 'hover:text-primary-red');
+                    } else {
+                        navLink.classList.remove('text-primary-red', 'border-b-2', 'border-primary-red', 'font-semibold');
+                        navLink.classList.add('text-gray-600', 'hover:text-primary-red');
+                    }
+                }
+            });
+            // Update URL hash for simple state management (optional)
+            window.location.hash = pageName;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize page based on URL hash or default to 'home'
+        window.onload = () => {
+            const initialPage = window.location.hash.substring(1) || 'home';
+            // Define the simple fade-in animation using keyframes
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .animate-fadeIn {
+                    animation: fadeIn 0.5s ease-out forwards;
+                }
+            `;
+            document.head.append(style);
+            
+            showPage(initialPage);
+
+            // Listen for hash changes (e.g., back button)
+            window.addEventListener('hashchange', () => {
+                const newPage = window.location.hash.substring(1) || 'home';
+                if (pages.includes(newPage)) {
+                    showPage(newPage);
+                } else {
+                    showPage('home');
+                }
+            });
+        };
+    </script>
+
+    <!-- Header and Navigation -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo Placeholder -->
+                <div class="flex-shrink-0">
+                    <div class="text-2xl font-bold text-primary-red h-16 w-24 flex items-center justify-center">
+                        <a href="#home"><img src="images/logo.jpg"></a>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8 h-full">
+                    <a href="#home" onclick="showPage('home')" data-page-target="home" class="nav-link px-3 py-2 text-sm flex items-center transition duration-150 ease-in-out">
+                        Home
+                    </a>
+                    <a href="#products" onclick="showPage('products')" data-page-target="products" class="nav-link px-3 py-2 text-sm flex items-center transition duration-150 ease-in-out">
+                        Products
+                    </a>
+                    <a href="#distribute" onclick="showPage('distribute')" data-page-target="distribute" class="nav-link px-3 py-2 text-sm flex items-center transition duration-150 ease-in-out">
+                        What We Distribute
+                    </a>
+                    <a href="#about" onclick="showPage('about')" data-page-target="about" class="nav-link px-3 py-2 text-sm flex items-center transition duration-150 ease-in-out">
+                        About Us
+                    </a>
+                    <a href="#contact" onclick="showPage('contact')" data-page-target="contact" class="nav-link px-3 py-2 text-sm flex items-center transition duration-150 ease-in-out">
+                        Contact Us
+                    </a>
+                </nav>
+
+                <!-- Mobile Menu Button (Hamburger) -->
+                <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-text-dark hover:text-primary-red transition duration-150" aria-label="Toggle menu">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 pb-2">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col">
+                <a href="#home" onclick="showPage('home'); document.getElementById('mobile-menu').classList.add('hidden');" data-page-target="home" class="nav-link block px-3 py-2 rounded-md text-base transition duration-150">Home</a>
+                <a href="#products" onclick="showPage('products'); document.getElementById('mobile-menu').classList.add('hidden');" data-page-target="products" class="nav-link block px-3 py-2 rounded-md text-base transition duration-150">Products</a>
+                <a href="#distribute" onclick="showPage('distribute'); document.getElementById('mobile-menu').classList.add('hidden');" data-page-target="distribute" class="nav-link block px-3 py-2 rounded-md text-base transition duration-150">What We Distribute</a>
+                <a href="#about" onclick="showPage('about'); document.getElementById('mobile-menu').classList.add('hidden');" data-page-target="about" class="nav-link block px-3 py-2 rounded-md text-base transition duration-150">About Us</a>
+                <a href="#contact" onclick="showPage('contact'); document.getElementById('mobile-menu').classList.add('hidden');" data-page-target="contact" class="nav-link block px-3 py-2 rounded-md text-base transition duration-150">Contact Us</a>
+            </div>
+        </div>
+
+        <script>
+            document.getElementById('mobile-menu-button').addEventListener('click', function() {
+                const menu = document.getElementById('mobile-menu');
+                menu.classList.toggle('hidden');
+            });
+        </script>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- 1. Home Page Content -->
+        <section id="home-content" class="page-content hidden">
+            <div class="text-center py-20 bg-white rounded-xl shadow-lg border-t-4 border-primary-red px-8">
+                <h1 class="text-6xl font-extrabold text-text-dark mb-4">
+                    Canada Base
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                    <strong>Founded <span style="color:#C62828">1984</span></strong>
+                </p>
+                <p class="max-w-xl mx-auto text-left mb-8">For over <strong>40 years</strong>, Canada Base Company has been the trusted manufacturer of high-quality extruded profiles, serving the North American flooring industry with unparalleled dedication. </br></br> We are a <strong>small, family-owned business</strong> built on a foundation of <strong>quality, personal service, and deep manufacturing expertise.</strong></p>
+                <a href="#products" onclick="showPage('products')" class="inline-block bg-primary-red text-white text-lg font-semibold px-8 py-3 rounded-full hover:bg-red-800 transition duration-300 shadow-xl transform hover:scale-105">
+                    Explore Our Products
+                </a>
+            </div>
+        
+        </section>
+
+        <!-- 2. Products Page Content -->
+        <section id="products-content" class="page-content hidden">
+            <h2 class="text-4xl font-bold text-text-dark mb-8 border-b-2 border-secondary-red pb-2">Our Products</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                <!-- Product Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-t-4 border-primary-red">
+                    <h3 class="text-2xl font-semibold text-primary-red mb-2">Premium Extruded Profiles for Every Flooring Need</h3>
+                    <p class="text-gray-600 mb-4">Elevate the safety, durability, and aesthetic finish of any space with our high-quality extruded profiles. We offer a comprehensive catalog of standard shapes, including:</p>
+                    <ul class="list-disc list-inside text-gray-600">
+                        <li>Stair treads</li>
+                        <li>Nosings</li>
+                        <li>Transitions</li>
+                        <li>Baseboards</li>
+                    </ul>
+                </div>
+                <!-- Product Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-t-4 border-primary-red">
+                    <h3 class="text-2xl font-semibold text-primary-red mb-2">Need a specific solution?</h3>
+                    <p class="text-gray-600 mb-8">Our expert team provides custom extrusion services to meet your unique design, material, and performance requirements.</p>
+                    <div class="flex justify-center">
+                    <a href="#contact" onclick="showPage('contact')" class="inline-block bg-primary-red text-white text-lg font-semibold px-8 py-3 rounded-full hover:bg-red-800 transition duration-300 shadow-xl transform hover:scale-105">
+                    Contact us today</a>
+                    </div>
+                </div>
+        </section>
+
+        <!-- 3. What we distribute Page Content -->
+        <section id="distribute-content" class="page-content hidden">
+            <h2 class="text-4xl font-bold text-text-dark mb-8 border-b-2 border-secondary-red pb-2">What We Distribute</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <table class="w-6/8 mx-auto"><tbody>
+                    <tr>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.bennetttools.com/" target="_blank"><img src="images/logo---bennet-320x114.jpg" class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.better-tools.com/" target="_blank"><img src="images/logo---better-tools-320x73.jpg"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.craintools.com/" target="_blank"><img src="images/logo---crain-320x68.png"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://eddyfloortools.com/" target="_blank"><img src="images/logo---eddy-tools-320x139.jpg"class="w-3/4 h-auto block"></a></td>
+                    </tr>
+                    <tr>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.benojgundlachco.com/" target="_blank"><img src="images/logo---gundlach.jpg"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.mdpro.com/" target="_blank"><img src="images/logo---md-pro-320x101.jpeg"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://olfa.com/" target="_blank"><img src="images/logo---olfa.png"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://proma.us/" target="_blank"><img src="images/logo---proma.jpg"class="w-3/4 h-auto block"></a></td>
+                    </tr>
+                    <tr>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.arichardcanada.com/" target="_blank"><img src="images/logo---richard.png"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.robertsconsolidated.com/" target="_blank"><img src="images/logo---roberts-320x89.jpg"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.toolway.com/" target="_blank"><img src="images/logo---toolway.jpg"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="https://us.uzin.com/" target="_blank"><img src="images/logo---uzin-320x148.png"class="w-3/4 h-auto block"></a></td>
+                    </tr>
+                    <tr>
+                        <td class="py-2" align="center" valign="middle"><a href="https://www.winkelman-sales.com/" target="_blank"><img src="images/logo---winkleman.png"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"><a href="http://www.printedtapes.com/" target="_blank"><img src="images/logo---world-of-tape.png"class="w-3/4 h-auto block"></a></td>
+                        <td class="py-2" align="center" valign="middle"> </td>
+                        <td class="py-2" align="center" valign="middle"> </td>
+                    </tr>
+                    </tbody>
+                    </table>
+            </div>
+        </section>
+
+        <!-- 4. About us Page Content -->
+        <section id="about-content" class="page-content hidden">
+            <h2 class="text-4xl font-bold text-text-dark mb-8 border-b-2 border-secondary-red pb-2">Our Heritage of Excellence</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-semibold text-primary-red mb-4">Our journey began in 1984 with a singular focus</h3>
+                <p class="text-lg text-gray-700 mb-6">
+                    And that's manufacturing the highest quality base cove profiles. While the industry has evolved, our commitment to durability and precision has never wavered. Over the decades, we have strategically expanded our production capabilities to include a full range of extruded products for every flooring application.
+                </p>
+                <p class="text-lg text-gray-700 mb-6">
+                    We pride ourselves on using time-tested, proven manufacturing techniques—some of our equipment is so robust and ancient, it’s a testament to the enduring quality built into every profile we produce!
+                </p>
+                <h3 class="text-2xl font-semibold text-primary-red mb-4">Beyond Extrusions</h3>
+                <p class="text-lg text-gray-700 mb-6">
+                    While precision profiles are the heart of our business, we understand that a perfect installation requires the right tools. We complement our manufacturing services by also supplying:
+                </p>
+                <ul class="text-lg list-disc list-inside text-gray-700 mb-6">
+                    <li><strong>Professional adhesives.</strong> High-performance solutions for secure and lasting installations.</li>
+                    <li><strong>Specialized installation tools.</strong> The essential equipment professionals need to ensure proper and efficient application of our products.</li>
+                </ul>
+                <h3 class="text-2xl font-semibold text-primary-red mb-4">Serving the World</h3>
+                <p class="text-lg text-gray-700 mb-6">
+                    Our commitment to quality has given our profiles a global reach. Today, we are proud to manufacture specialized mat edging that is utilized by customers around the world, standing as a quiet, durable example of Canadian manufacturing excellence.
+                </p>
+                <p class="text-lg text-gray-700 mb-6">
+                    We may be small, but our impact is mighty. We look forward to partnering with you on your next project.
+                </p>
+            </div>
+        </section>
+
+        <!-- 5. Contact us Page Content -->
+        <section id="contact-content" class="page-content hidden">
+            <h2 class="text-4xl font-bold text-text-dark mb-8 border-b-2 border-secondary-red pb-2">Get In Touch</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Contact info -->
+                <div class="bg-white p-8 rounded-xl shadow-lg">
+                    <h3 class="text-2xl font-semibold text-primary-red mb-4">Contact Info</h3>
+                    <address class="space-y-4 not-italic mb-8">
+                        <div>
+                            <p class="font-semibold text-primary-red mb-2">Phone</p>
+                            <div class="flex items-center space-x-2"> 
+                                <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                                </svg>
+                                <a href="tel:905-850-9797" class="hover:text-primary-red transition duration-200">905-850-9797</a>
+                             </div>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-primary-red mb-2">Email</p>
+                            <div class="flex items-center space-x-2"> 
+                                <svg class="w-6 h-6 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                <a href="mailto:frontdesk@canadabase.ca" class="hover:text-primary-red transition duration-200">frontdesk@canadabase.ca</a>
+                             </div>
+                        </div>
+                    </address>
+                <h3 class="text-2xl font-semibold text-primary-red mb-4">Hours</h3>
+                <table><tbody>
+                    <tr>
+                        <td class="px-2"><strong>Monday</strong></td>
+                        <td class="px-2">6:00 am - 4:00 pm</td>
+                    </tr>
+                    <tr>
+                        <td class="px-2"><strong>Tuesday</strong></td>
+                        <td class="px-2">6:00 am - 4:00 pm</td>
+                    </tr>
+                    <tr>
+                        <td class="px-2"><strong>Wednesday</strong></td>
+                        <td class="px-2">6:00 am - 4:00 pm</td>
+                    </tr>
+                    <tr>
+                        <td class="px-2"><strong>Thursday</strong></td>
+                        <td class="px-2">6:00 am - 4:00 pm</td>
+                    </tr>
+                    <tr>
+                        <td class="px-2"><strong>Friday</strong></td>
+                        <td class="px-2">6:00 am - 4:00 pm</td>
+                    </tr>
+                    <tr>
+                        <td class="px-2"><strong>Saturday</strong></td>
+                        <td class="px-2">Closed</td>
+                    </tr>
+                    <tr>
+                        <td class="px-2"><strong>Sunday</strong></td>
+                        <td class="px-2">Closed</td>
+                    </tr>
+                    </tbody>
+                    </table>
+
+
+                </div>
+
+                <!-- Map -->
+                <div class="bg-text-dark text-white p-8 rounded-xl shadow-lg">
+                    <h3 class="text-2xl font-semibold text-secondary-red mb-4">Where to find us</h3>
+                    <iframe 
+                        src="https://maps.google.com/maps?q=30%20Vinyl%20Ct%2C%20Vaughan%20On&t=&z=10&ie=UTF8&iwloc=&output=embed" 
+                        class="w-full h-96 rounded-lg"
+                        frameborder="0" 
+                        allowfullscreen="" 
+                        aria-hidden="false" 
+                        tabindex="0"
+                        ></iframe>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-text-dark text-white py-6 mt-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row justify-center items-center space-y-4 lg:space-y-0 lg:gap-16 text-center">
+            
+            <!-- Item 1: Phone -->
+            <div class="flex items-center space-x-3">
+                <!-- Phone Icon (SVG) -->
+                <svg class="w-6 h-6 text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                </svg>
+                <a href="tel:905-850-9797" class="text-lg hover:text-primary-red transition duration-200">905-850-9797</a>
+            </div>
+
+            <!-- Item 2: Email -->
+            <div class="flex items-center space-x-3">
+                <!-- Email Icon (SVG) -->
+                <svg class="w-6 h-6 text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                <a href="mailto:frontdesk@canadabase.ca" class="text-lg hover:text-primary-red transition duration-200">frontdesk@canadabase.ca</a>
+            </div>
+
+            <!-- Item 3: Location -->
+            <div class="flex items-center space-x-3">
+                <!-- Map Marker Icon (SVG) -->
+                <svg class="w-6 h-6 text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <a href="http://maps.google.com/?q=30+Vinyl+Crt+,+L4L4A3,+Vaughan,+ON,+CA" class="text-lg hover:text-primary-red transition duration-200">30 Vinyl Crt, L4L4A3, Vaughan, On, CA</a>
+            </div>
+        </div>
+        
+        <!-- Copyright Line below contact info -->
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center border-t border-gray-700 mt-4 pt-4">
+            <p class="text-xs text-gray-400">&copy; 2025 Canada Base. All rights reserved.</p>
+        </div>
+    </footer>
+
+
+</body>
+</html>
